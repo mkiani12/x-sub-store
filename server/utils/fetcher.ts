@@ -21,13 +21,32 @@ export const safeFetch = async (url: string) => {
 
     const config = useRuntimeConfig();
     const timeout = config.fetchTimeoutMs || 10000;
+    const commonHeaders = {
+        Accept: 'text/plain,*/*;q=0.9'
+    };
 
-    // Use ofetch with timeout
-    return await ofetch(url, {
+    // Some providers return an HTML landing page for specific user agents.
+    // Fetch with a neutral request first, then retry once with curl UA if HTML is returned.
+    const first = await ofetch(url, {
         timeout,
-        responseType: 'text', // We expect text (base64 or list)
-        headers: {
-            'User-Agent': 'Mozilla/5.0 (compatible; V2RayHub/1.0)',
-        }
+        responseType: 'text',
+        headers: commonHeaders
     });
+
+    if (/<(?:!doctype\s+html|html|head|body)\b/i.test(first)) {
+        const retry = await ofetch(url, {
+            timeout,
+            responseType: 'text',
+            headers: {
+                ...commonHeaders,
+                'User-Agent': 'curl/8.0.1'
+            }
+        });
+
+        if (!/<(?:!doctype\s+html|html|head|body)\b/i.test(retry)) {
+            return retry;
+        }
+    }
+
+    return first;
 };

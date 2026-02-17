@@ -2,7 +2,7 @@ import { createCipheriv, createDecipheriv, randomBytes, createHmac } from 'node:
 
 const getSecret = () => {
     const config = useRuntimeConfig();
-    const secret = config.appSecret;
+    const secret = config.appSecret || process.env.APP_SECRET;
     if (!secret) throw new Error('APP_SECRET is not set');
     // If secret is not 32 bytes, hash it to get 32 bytes (sha256 produces 32 bytes)
     return createHmac('sha256', secret).update('key-derivation').digest();

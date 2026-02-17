@@ -1,4 +1,4 @@
-import { Schema, model } from 'mongoose';
+import { Schema, model, models } from 'mongoose';
 
 export const AdminSchema = new Schema({
   email: { type: String, required: true, unique: true, index: true },
@@ -7,4 +7,4 @@ export const AdminSchema = new Schema({
   role: { type: String, default: 'ADMIN' },
 }, { timestamps: true });
 
-export const Admin = model('Admin', AdminSchema);
+export const Admin = models.Admin || model('Admin', AdminSchema);

@@ -1,9 +1,13 @@
-import { type H3Event } from 'h3';
+import { type H3Event, useSession } from 'h3';
 import { createHmac } from 'node:crypto';
 
 const getSessionPassword = () => {
     const config = useRuntimeConfig();
-    const secret = config.adminSessionSecret || config.appSecret;
+    const secret =
+      config.adminSessionSecret ||
+      process.env.ADMIN_SESSION_SECRET ||
+      config.appSecret ||
+      process.env.APP_SECRET;
     if (!secret) throw new Error('ADMIN_SESSION_SECRET or APP_SECRET is not set');
     // Ensure 32 chars min for sealed sessions
     if (secret.length < 32) {

@@ -1,4 +1,4 @@
-import { Schema, model } from 'mongoose';
+import { Schema, model, models } from 'mongoose';
 
 export const UpstreamSchema = new Schema({
   name: { type: String, required: true },
@@ -12,4 +12,4 @@ export const UpstreamSchema = new Schema({
   lastError: { type: String },
 }, { timestamps: true });
 
-export const Upstream = model('Upstream', UpstreamSchema);
+export const Upstream = models.Upstream || model('Upstream', UpstreamSchema);

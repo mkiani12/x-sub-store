@@ -1,4 +1,4 @@
-import { parseNode } from './parser';
+import { isInformationalNode, parseNode } from './parser';
 
 interface NodeItem {
     uri: string;
@@ -39,5 +39,17 @@ export const deduplicateNodes = (nodes: NodeItem[]): string[] => {
         }
     }
 
-    return result;
+    const informational: string[] = [];
+    const regular: string[] = [];
+
+    for (const uri of result) {
+        if (isInformationalNode(uri)) {
+            informational.push(uri);
+        } else {
+            regular.push(uri);
+        }
+    }
+
+    // Keep informational/time-summary entries at top while preserving relative order.
+    return [...informational, ...regular];
 }

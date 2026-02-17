@@ -10,6 +10,8 @@ import { deduplicateNodes } from '~/server/utils/deduplicator';
 import { Buffer } from 'node:buffer';
 
 export default defineEventHandler(async (event) => {
+    setResponseHeader(event, 'Content-Type', 'text/plain; charset=utf-8');
+
     const token = getRouterParam(event, 'token');
     if (!token) {
         throw createError({ statusCode: 400, statusMessage: 'Token required' });

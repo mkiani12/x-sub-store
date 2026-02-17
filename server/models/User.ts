@@ -1,4 +1,4 @@
-import { Schema, model } from 'mongoose';
+import { Schema, model, models } from 'mongoose';
 
 export const UserSchema = new Schema({
   email: { type: String, index: true }, // Optional for users, just a label
@@ -6,4 +6,4 @@ export const UserSchema = new Schema({
   isActive: { type: Boolean, default: true },
 }, { timestamps: true });
 
-export const User = model('User', UserSchema);
+export const User = models.User || model('User', UserSchema);

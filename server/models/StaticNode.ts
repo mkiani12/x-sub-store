@@ -1,4 +1,4 @@
-import { Schema, model } from 'mongoose';
+import { Schema, model, models } from 'mongoose';
 
 export const StaticNodeSchema = new Schema({
   name: { type: String, required: true },
@@ -8,4 +8,4 @@ export const StaticNodeSchema = new Schema({
   enabled: { type: Boolean, default: true },
 }, { timestamps: true });
 
-export const StaticNode = model('StaticNode', StaticNodeSchema);
+export const StaticNode = models.StaticNode || model('StaticNode', StaticNodeSchema);

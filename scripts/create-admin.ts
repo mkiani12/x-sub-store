@@ -14,9 +14,9 @@ const { values } = parseArgs({
   allowPositionals: true
 });
 
-const email = values.email;
-const password = values.password;
-const force = values.force;
+const email = typeof values.email === 'string' ? values.email : '';
+const password = typeof values.password === 'string' ? values.password : '';
+const force = values.force === true;
 
 if (!email || !password) {
   console.error('Usage: bun scripts/create-admin.ts --email <email> --password <password> [--force]');
@@ -30,15 +30,14 @@ async function main() {
     await mongoose.connect(mongoUri);
     console.log('Connected to DB');
 
-    const existing = await Admin.findOne({ email });
+    const existing = await Admin.findOne({ email }).select('_id');
     if (existing) {
       if (!force) {
         console.error(`Admin with email ${email} already exists. Use --force to overwrite password.`);
         process.exit(1);
       }
       const hash = await hashPassword(password);
-      existing.passwordHash = hash;
-      await existing.save();
+      await Admin.findByIdAndUpdate(existing._id, { passwordHash: hash });
       console.log(`Updated admin ${email}`);
     } else {
       const hash = await hashPassword(password);

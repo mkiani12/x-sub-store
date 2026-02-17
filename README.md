@@ -15,13 +15,35 @@ A Docker-first, secure V2Ray subscription aggregator and management system.
 2. `cp .env.example .env` and edit it.
 3. Start the stack:
    ```bash
-   docker compose up -d --build
+   docker compose -f docker-compose.dev.yml up -d --build
    ```
-4. Create an admin user:
+4. Start Nuxt dev server inside the app container:
    ```bash
-   docker compose exec app bun run scripts/create-admin.ts --email admin@example.com --password secret
+   docker exec -it ss-app ash
+   bun dev
    ```
-5. Access the admin panel at `http://localhost/admin` (or your domain).
+5. Create an admin user (in another terminal):
+   ```bash
+   docker compose -f docker-compose.dev.yml exec app bun run scripts/create-admin.ts --email admin@example.com --password secret
+   ```
+6. Access:
+   - `https://localhost/admin` (through Nginx + local certs)
+   - `http://localhost:3000/admin` (direct Nuxt dev server)
+
+## Local HTTPS (Deploy-Like)
+
+Use the standalone dev stack:
+
+```bash
+docker compose -f docker-compose.dev.yml up -d --build
+```
+
+This runs a separate dev composition (`app`, `mongo`, `nginx`) and uses local certs from `nginx/cert-local`.
+`DEV_DOMAIN` defaults to `localhost` (override it if needed, e.g. `DEV_DOMAIN=api.localhost`).
+Nuxt source is mounted; run `bun dev` manually inside `ss-app` for hot reload.
+
+Access:
+- `https://localhost/admin`
 
 ## Production Deployment
 

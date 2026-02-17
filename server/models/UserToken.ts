@@ -1,4 +1,4 @@
-import { Schema, model } from 'mongoose';
+import { Schema, model, models } from 'mongoose';
 
 export const UserTokenSchema = new Schema({
   userId: { type: Schema.Types.ObjectId, ref: 'User', required: true, index: true },
@@ -8,4 +8,4 @@ export const UserTokenSchema = new Schema({
   lastUsedAt: { type: Date },
 }, { timestamps: true });
 
-export const UserToken = model('UserToken', UserTokenSchema);
+export const UserToken = models.UserToken || model('UserToken', UserTokenSchema);

@@ -1,6 +1,6 @@
 import { Admin } from '~/server/models/Admin';
 import { verifyPassword } from '~/server/utils/password';
-import { useAdminSession } from '~/server/utils/session';
+import { clearAdminAuthCookies, issueAdminTokens } from '~/server/utils/admin-auth';
 
 export default defineEventHandler(async (event) => {
     const body = await readBody(event);
@@ -22,13 +22,17 @@ export default defineEventHandler(async (event) => {
         throw createError({ statusCode: 401, statusMessage: 'Invalid credentials' });
     }
 
-    const session = await useAdminSession(event);
-    await session.update({
-        user: {
-            id: admin._id,
-            email: admin.email,
-            role: admin.role
-        }
+    if (!admin.isActive) {
+        throw createError({ statusCode: 403, statusMessage: 'Admin inactive' });
+    }
+
+    // Defensive cleanup to avoid stale cookies from older auth versions.
+    clearAdminAuthCookies(event);
+
+    await issueAdminTokens(event, {
+        _id: String(admin._id),
+        email: admin.email,
+        role: admin.role
     });
 
     return { success: true };

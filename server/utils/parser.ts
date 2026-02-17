@@ -18,7 +18,7 @@ export const parseNode = (uri: string): NodeFingerprint | null => {
         let name = '';
         if (uri.includes('#')) {
             const parts = uri.split('#');
-            name = decodeURIComponent(parts[parts.length - 1]);
+            name = decodeURIComponent(parts.at(-1) || '');
         }
 
         if (uri.startsWith('vmess://')) {
@@ -75,7 +75,7 @@ export const parseNode = (uri: string): NodeFingerprint | null => {
              const atIndex = content.lastIndexOf('@');
              if (atIndex > -1) {
                  const hostPort = content.substring(atIndex + 1);
-                 const [host, port] = hostPort.split(':');
+                 const [host = '', port = ''] = hostPort.split(':');
                  return {
                      protocol: 'ss',
                      host,
@@ -98,6 +98,35 @@ export const parseNode = (uri: string): NodeFingerprint | null => {
         return null;
     } catch (e) {
         return null;
+    }
+};
+
+export const isInformationalNode = (uri: string): boolean => {
+    try {
+        const trimmed = uri.trim();
+        if (!(trimmed.startsWith('vless://') || trimmed.startsWith('trojan://'))) {
+            return false;
+        }
+
+        const safeUri = trimmed.replace(/^(vless|trojan):\/\//, 'http://');
+        const url = new URL(safeUri);
+        const params = new URLSearchParams(url.search);
+
+        // Known marker used by some providers for usage/time metadata entries.
+        const sni = (params.get('sni') || '').toLowerCase();
+        if (sni === 'fake_ip_for_sub_link') {
+            return true;
+        }
+
+        // Fallback pattern for "HH.MM--YYYY.MM.DD.time" style hosts.
+        const host = (url.hostname || '').toLowerCase();
+        if (/--\d{4}\.\d{2}\.\d{2}\.time$/.test(host)) {
+            return true;
+        }
+
+        return false;
+    } catch {
+        return false;
     }
 };
 

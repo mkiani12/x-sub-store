@@ -1,4 +1,4 @@
-import { Schema, model } from 'mongoose';
+import { Schema, model, models } from 'mongoose';
 
 export const AuditLogSchema = new Schema({
   actorAdminId: { type: Schema.Types.ObjectId, ref: 'Admin', index: true },
@@ -8,4 +8,4 @@ export const AuditLogSchema = new Schema({
   metadata: { type: Schema.Types.Mixed },
 }, { timestamps: true });
 
-export const AuditLog = model('AuditLog', AuditLogSchema);
+export const AuditLog = models.AuditLog || model('AuditLog', AuditLogSchema);

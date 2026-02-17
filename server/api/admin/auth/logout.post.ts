@@ -1,7 +1,11 @@
-import { useAdminSession } from '~/server/utils/session';
+import { clearAdminAuthCookies, getAccessTokenPayload, revokeRefreshTokenById } from '~/server/utils/admin-auth';
 
 export default defineEventHandler(async (event) => {
-    const session = await useAdminSession(event);
-    await session.clear();
+    const accessPayload = getAccessTokenPayload(event, { ignoreExpiration: true });
+    if (accessPayload?.rjti) {
+        await revokeRefreshTokenById(accessPayload.rjti);
+    }
+
+    clearAdminAuthCookies(event);
     return { success: true };
 });
