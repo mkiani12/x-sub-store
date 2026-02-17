@@ -15,7 +15,7 @@ A Docker-first, secure V2Ray subscription aggregator and management system.
 2. `cp .env.example .env` and edit it.
 3. Start the stack:
    ```bash
-   docker compose -f docker-compose.dev.yml up -d --build
+   docker compose -f compose.dev.yml up -d --build
    ```
 4. Start Nuxt dev server inside the app container:
    ```bash
@@ -24,7 +24,7 @@ A Docker-first, secure V2Ray subscription aggregator and management system.
    ```
 5. Create an admin user (in another terminal):
    ```bash
-   docker compose -f docker-compose.dev.yml exec app bun run scripts/create-admin.ts --email admin@example.com --password secret
+   docker compose -f compose.dev.yml exec app bun run scripts/create-admin.ts --email admin@example.com --password secret
    ```
 6. Access:
    - `https://localhost/admin` (through Nginx + local certs)
@@ -35,7 +35,7 @@ A Docker-first, secure V2Ray subscription aggregator and management system.
 Use the standalone dev stack:
 
 ```bash
-docker compose -f docker-compose.dev.yml up -d --build
+docker compose -f compose.dev.yml up -d --build
 ```
 
 This runs a separate dev composition (`app`, `mongo`, `nginx`) and uses local certs from `nginx/cert-local`.
@@ -53,7 +53,11 @@ Access:
    chmod +x ops/ssl/init.sh
    ./ops/ssl/init.sh
    ```
-3. The app will be available at `https://your-domain.com`.
+3. Start production stack:
+   ```bash
+   docker compose -f compose.yml up -d --build
+   ```
+4. The app will be available at `https://your-domain.com`.
 
 ## Management
 

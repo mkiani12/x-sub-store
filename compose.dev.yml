@@ -1,3 +1,5 @@
+name: x-sub-store-dev
+
 services:
   app:
     container_name: ss-app
